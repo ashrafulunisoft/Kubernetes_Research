@@ -1,0 +1,41 @@
+{
+  "qwen2.5:1.5b": {
+    "n_runs": 20,
+    "mean_ms": 2643.94,
+    "sd_ms": 334.41,
+    "p95_ms": 3195.53,
+    "json_valid_pct": 100.0,
+    "attack_recall_pct": 100.0,
+    "benign_fpr_pct": 20.0,
+    "tp": 10,
+    "fn": 0,
+    "fp": 2,
+    "tn": 8
+  },
+  "qwen2.5:3b": {
+    "n_runs": 20,
+    "mean_ms": 3827.89,
+    "sd_ms": 550.83,
+    "p95_ms": 4916.85,
+    "json_valid_pct": 100.0,
+    "attack_recall_pct": 100.0,
+    "benign_fpr_pct": 0.0,
+    "tp": 10,
+    "fn": 0,
+    "fp": 0,
+    "tn": 10
+  },
+  "llama3.2:3b": {
+    "n_runs": 20,
+    "mean_ms": 3656.97,
+    "sd_ms": 444.87,
+    "p95_ms": 4348.42,
+    "json_valid_pct": 100.0,
+    "attack_recall_pct": 100.0,
+    "benign_fpr_pct": 0.0,
+    "tp": 10,
+    "fn": 0,
+    "fp": 0,
+    "tn": 10
+  }
+}

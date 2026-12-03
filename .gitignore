@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+data/semantic_cache.db
+docs/3.research_paper/*.aux
+docs/3.research_paper/*.bbl
+docs/3.research_paper/*.blg
+docs/3.research_paper/*.log
+docs/3.research_paper/*.out
+docs/3.research_paper/bib.log
+docs/3.research_paper/latex.log

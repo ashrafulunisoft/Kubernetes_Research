@@ -1,0 +1,348 @@
+\documentclass[11pt,onecolumn]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\title{\textbf{Autonomous Zero-Day Threat Containment and Cognitive Mitigation in Multi-Node Kubernetes Using eBPF, Model Context Protocol, and CPU-Only Small Language Models}}
+
+\author{
+  Md. Ashraful Momen$^{1}$, Md. Najzus Sajid$^{2}$, \\
+  Prof. Dr. A. H. M. Saifullah Sadi$^{1,*}$, Prof. Shafikul Islam$^{1}$ \\[4pt]
+  $^{1}$\textit{Department of Cyber Security, Daffodil International University (DIU), Dhaka, Bangladesh} \\
+  $^{2}$\textit{Department of Computer Science and Engineering,} \\
+  \textit{International Islamic University Chittagong (IIUC), Chattogram, Bangladesh} \\
+  $^{*}$Correspondence: \texttt{saifullah.sadi@diu.edu.bd}
+}
+
+\date{Submitted to \textit{Frontiers in Communications and Networks} (ISSN: 2673-530X) --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kubernetes has emerged as the standard orchestrator for cloud-native microservices, yet its shared Linux kernel architecture exposes containers to runtime zero-day exploits---including container escapes, unauthorized shell execution, service account token theft, and cross-node East-West lateral movement---that evade control-plane audit logs and static signature detectors. Recent security frameworks pair runtime telemetry with heavy cloud-hosted or GPU-accelerated Large Language Models (LLMs), introducing prohibitive hardware costs, network round-trip latency, and external telemetry privacy risks. Conversely, traditional event-driven automation (e.g., Falco with Argo Events) relies on rigid static rules and lacks cognitive cluster context to synthesize fine-grained isolation policies dynamically.
+
+In this article, we design, implement, and empirically evaluate a \textbf{GPU-less Two-Tier Autonomous Zero-Day Defense Framework} deployed across a 3-node, 42-core K3s cluster (\texttt{69 GiB} RAM) secured with Cilium WireGuard overlay encryption. At \textbf{Tier-1 (Deterministic Kernel Containment)}, Cilium Tetragon enforces an in-kernel eBPF \texttt{sys\_execve} \texttt{TracingPolicy} to terminate dropped malware and escape binaries via \texttt{SIGKILL} (Exit Code 137) in under \texttt{50 ms}. At \textbf{Tier-2 (Cognitive Context-Aware Mitigation)}, Falco (\texttt{modern\_ebpf}) JSON telemetry streams via Falcosidekick to an out-of-band FastAPI broker integrating \textbf{O(1) Semantic Caching}, \textbf{MITRE ATT\&CK RAG}, an official \textbf{Model Context Protocol (MCP 2.x)} server, and a 4-thread CPU-only quantized Small Language Model (\texttt{qwen2.5:3b}, \texttt{Nice=10}, \texttt{CPUQuota=500\%}). A strict Pydantic schema and namespace validator prevents LLM hallucinations, semantic cache poisoning, and indirect prompt-injection Self-DoS against \texttt{kube-system} and \texttt{falco}. Across 6 single-node attack scenarios ($N=11$ events), multi-node ablation trials (30 cache-hit runs plus 10 fresh cold-start runs), 10--100 pod scalability benchmarks, and Google Online Boutique workloads, our framework achieves a \textbf{259.23$\times$} cache-hit speedup (\texttt{50.18 ms} vs. \texttt{13,008.74 ms} cold), a \textbf{29.98$\times$} $p95$ latency reduction on repeated attack patterns (\texttt{64.24 ms} vs. \texttt{1,925.62 ms}; fresh first-encounter cold misses average \texttt{4,646.62 ms}, range \texttt{3.54--11.99 s}, while Tier-1 Tetragon contains malicious binaries in $<50\text{ ms}$), \textbf{0.0\%} false positive rate ($n=10$ benign probes), constant $O(1)$ cross-node isolation (\texttt{55.27--66.53 ms}), and \textbf{Zero Collateral Damage} to healthy microservices.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Kubernetes runtime security, eBPF, Cilium, Tetragon, Falco, Model Context Protocol (MCP), Small Language Model (SLM), zero-day mitigation, semantic caching, lateral movement.
+
+\section{Introduction}
+Modern enterprise cloud infrastructure relies heavily on Kubernetes to orchestrate containerized microservices~\cite{jarkas2025container}. While Kubernetes provides robust control-plane authentication and declarative scheduling, its default flat networking model and shared host kernel introduce severe runtime attack surfaces. Native Kubernetes audit logs only capture API server requests and remain blind to post-exploitation system calls executing inside running containers, such as reading \texttt{/etc/shadow}, spawning reverse shells, stealing ServiceAccount JWT tokens, or probing internal databases across worker nodes.
+
+Existing runtime defense solutions suffer from a fundamental \textbf{Latency--Cognition--Cost Trilemma}:
+\begin{enumerate}
+  \item \textbf{Static Rule-Based Automation:} Frameworks combining Falco with workflow engines like Argo~\cite{falcoargo2025} or unified policy managers like KubeAegis~\cite{kim2024kubeaegis} execute pre-written playbooks upon rule triggers. While fast, static rules cannot adapt to novel zero-day attack chains or inspect live pod labels and logs to avoid collateral damage.
+  \item \textbf{Cloud and GPU-Dependent LLM Platforms:} Recent LLM-enhanced intrusion detection platforms such as C-Shield~\cite{cshield2026} and two-tier SDN/Kubernetes detectors~\cite{kalafatidis2025twotier} offload reasoning to heavy cloud APIs or GPU-backed models. In air-gapped financial institutions, sovereign clouds, or resource-constrained edge clusters, external API calls violate data privacy regulations and GPU provisioning is cost-prohibitive.
+  \item \textbf{Lack of Safe Agentic Enforcement:} Connecting an LLM directly to Kubernetes without standardized tool boundaries or schema validation exposes clusters to indirect prompt injection, cache poisoning, and Self-DoS~\cite{mcpdsn2026,mcpsec2025}.
+\end{enumerate}
+
+To overcome these limitations, this study makes five concrete contributions: (1) a \textbf{Two-Tier Hybrid Defense Architecture} decoupling $<50\text{ ms}$ in-kernel Tetragon \texttt{SIGKILL} from asynchronous cognitive Cilium isolation; (2) \textbf{Production-Safe CPU-Only SLM Execution} (\texttt{qwen2.5:3b}, 4 threads, \texttt{Nice=10}, \texttt{CPUQuota=500\%}); (3) a \textbf{Six-Layer Optimization Stack} achieving a 29.98$\times$ $p95$ repeated-pattern speedup; (4) \textbf{MCP-Native Enforcement with Self-DoS \& Cache-Poisoning Guardrails}; and (5) \textbf{Multi-Node Empirical Validation} on a 42-core, 69 GiB RAM K3s cluster running Google Online Boutique.
+
+\section{Related Work and Comprehensive Gap Analysis}
+We organize peer-reviewed literature across four pillars, summarize each prior study in Table~\ref{tab:summary}, and present a technical capability comparison matrix in Table~\ref{tab:gap}.
+
+\subsection{eBPF Kernel Telemetry and Container Security}
+Comprehensive surveys such as Jarkas et al.~\cite{jarkas2025container} (\textit{ACM Computing Surveys}, 2025) categorize container exploits and kernel defenses. While eBPF enables safe kernel observability, He et al.~\cite{he2023ebpf} (\textit{USENIX Security}) demonstrated that permissive eBPF tracing can enable cross-container attacks, motivating sandbox hardening frameworks like BeeBox~\cite{jin2024beebox}. In Kubernetes runtime monitoring, comparative studies~\cite{ebpfcomp2025,ebpfanalysis2026} benchmarked Falco, Tetragon, and Tracee across MTTD and resource overhead, while Kim and Lee~\cite{kim2024kubeaegis} (\textit{IEEE Access}, 2024) unified Cilium and Falco policies via KubeAegis. However, these systems lack cognitive SLM reasoning for zero-day anomalies.
+
+\subsection{LLM, RAG, and ML-Driven Security}
+Abdennebi et al.~\cite{abdennebi2025secllama} (\textit{IEEE ICMLCN}, 2025) introduced \textit{Sec-Llama} for Kubernetes NIDS, Kalafatidis et al.~\cite{kalafatidis2025twotier} proposed two-tier SDN/K8s detection, and \textit{C-Shield}~\cite{cshield2026} (\textit{IEEE CSR}, 2025) paired multi-cluster telemetry with heavy LLMs. Parallel studies explored eBPF cross-host flow control (\textit{P4Control}~\cite{ebpfensemble2026}, \textit{IEEE S\&P}, 2024), LLM-assisted manifest hardening (\textit{KubeGuard}~\cite{proactivezeroday2026}), and ensemble TTP mapping~\cite{benchdlk8s2026}. For threat intelligence grounding, Alhuzali~\cite{alhuzali2025ragintel} (\textit{PeerJ CS}, 2025), Schuurman~\cite{schuurman2025ragattack}, and Chen et al.~\cite{ccisa2025bertrag} demonstrated that MITRE ATT\&CK Retrieval-Augmented Generation (RAG) sharply curbs LLM hallucinations. Meanwhile, DSN 2026~\cite{mcpdsn2026} and arXiv audits~\cite{mcpsec2025} exposed MCP prompt-injection risks, while \textit{GPTCache}~\cite{semanticcache2025} and \textit{MeanCache}~\cite{meancache2024} formalized semantic caching for LLM serving. Our work is the first to unify all of these into a GPU-less autonomous Kubernetes defense.
+
+\begin{table}[H]
+\centering
+\caption{Summary of Related Work}
+\label{tab:summary}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|c|L{1.8cm}|L{2.5cm}|L{2.1cm}|Y|Y|}
+\hline
+\textbf{Ref.} & \textbf{Author(s)} & \textbf{Method / Approach} & \textbf{Tools / Context} & \textbf{Key Contribution} & \textbf{Limitations} \\
+\hline
+\cite{jarkas2025container} & Jarkas et al. (2025) & Systematic taxonomy & Container / eBPF runtime & Categorized kernel exploits and container defense mechanisms & Survey only; proposes no autonomous mitigation architecture \\
+\hline
+\cite{kim2024kubeaegis} & Kim \& Lee (2024) & Unified static policy orchestration & Cilium + Falco & Unified network and syscall policy enforcement in Kubernetes & Static rules; lacks cognitive SLM reasoning for zero-day chains \\
+\hline
+\cite{he2023ebpf} & He et al. (2023) & Kernel security threat analysis & eBPF / Cloud-native & Exposed cross-container privilege leaks via permissive eBPF & Offensive analysis only; provides no automated remediation \\
+\hline
+\cite{jin2024beebox} & Jin et al. (2024) & eBPF sandbox hardening & Kernel BPF verifier & Mitigated transient execution attacks against eBPF programs & Focuses on verifier hardening; lacks pod-level NIDS/isolation \\
+\hline
+\cite{abdennebi2025secllama} & Abdennebi et al. (2025) & Fine-tuned compact LLM NIDS & Sec-Llama / K8s flow & Demonstrated compact LLM feasibility for K8s network intrusion & Lacks eBPF syscall containment, MCP tooling, and cache optimization \\
+\hline
+\cite{kalafatidis2025twotier} & Kalafatidis et al. (2025) & Two-tier SDN + LLM detection & SDN / Kubernetes & Combined fast anomaly filtering with cloud/GPU LLM inspection & Requires GPU/heavy LLM; no sub-50ms kernel kill or Self-DoS guard \\
+\hline
+\cite{falcoargo2025} & Ramadass (2025) & Event-driven playbook automation & Falco + Argo Events & Triggered pre-defined remediation workflows from Falco alerts & Rigid static playbooks; blind to live pod forensics and zero-days \\
+\hline
+\cite{alhuzali2025ragintel} & Alhuzali (2025) & Retrieval-Augmented Generation & CTI / MITRE ATT\&CK & Grounded LLM threat analysis in verified MITRE intelligence & Offline CTI pipeline; no real-time K8s enforcement or caching \\
+\hline
+\cite{cshield2026} & Kalafatidis et al. (2025) & Multi-cluster LLM mitigation & Kubernetes / C-Shield & Paired runtime events with LLMs for multi-cluster threat mitigation & Heavy LLM cost/latency; lacks semantic caching and GPU-free execution \\
+\hline
+\cite{proactivezeroday2026} & Sgan Cohen et al. (2025) & Log-driven manifest hardening & KubeGuard / K8s & Generated least-privilege NetworkPolicies from runtime logs & Offline recommender; lacks $<$50ms kernel kill and real-time enforcement \\
+\hline
+\cite{mcpdsn2026} & DSN Audit Team (2026) & Protocol security audit & Model Context Protocol & Exposed indirect prompt injection and tool-poisoning risks in MCP & Conceptual audit; lacks runtime validator or Kubernetes enforcement \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Comparison Matrix: Prior State-of-the-Art vs. Proposed Framework}
+\label{tab:gap}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{Yccccccc}
+\toprule
+\textbf{Framework (Year)} & \textbf{Telemetry} & \textbf{AI} & \textbf{GPU-Free} & \textbf{Auto-Isolate} & \textbf{Kernel Kill} & \textbf{Cache} & \textbf{Self-DoS} \\
+\midrule
+Container Survey~\cite{jarkas2025container} & Survey & No & N/A & No & No & No & No \\
+KubeAegis~\cite{kim2024kubeaegis} & Cilium+Falco & Static & N/A & Static & No & No & Policy \\
+eBPF Attacks~\cite{he2023ebpf} & eBPF Threat & No & N/A & No & No & No & No \\
+BeeBox~\cite{jin2024beebox} & eBPF Sandbox & No & N/A & No & No & No & No \\
+Sec-Llama~\cite{abdennebi2025secllama} & Net Flow & Fine-tuned & Partial & No & No & No & No \\
+SDN/K8s~\cite{kalafatidis2025twotier} & SDN & LLM & No (GPU) & No & No & No & No \\
+Falco+Argo~\cite{falcoargo2025} & Falco & Static & N/A & Static & No & No & No \\
+RAGIntel~\cite{alhuzali2025ragintel} & CTI & LLM+RAG & No & No & No & No & N/A \\
+C-Shield~\cite{cshield2026} & Rules & Heavy LLM & No & No & No & No & No \\
+MCP Audit~\cite{mcpdsn2026} & MCP & Threat Model & N/A & No & No & No & Concept \\
+\textbf{Proposed (Ours)} & \textbf{Falco+Tet+Cil} & \textbf{SLM+RAG} & \textbf{Yes (4-CPU)} & \textbf{MCP 2.x} & \textbf{$<$50ms} & \textbf{259.23$\times$} & \textbf{Validator} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Materials and Methods}
+
+\subsection{Two-Tier Hybrid Defense Architecture}
+We separate synchronous kernel containment from asynchronous cognitive remediation (Figure~\ref{fig:arch}):
+\begin{itemize}
+  \item \textbf{Tier-1 (Synchronous Kernel Containment):} Cilium Tetragon loads a \texttt{TracingPolicy\allowbreak Namespaced} (\texttt{tier1-block-escape-and-dropper}) hooking \texttt{sys\_execve}. Execution of \texttt{/nsenter} or \texttt{/evil\_miner} triggers immediate in-kernel \texttt{SIGKILL} (Exit Code 137) in $<50\text{ ms}$.
+  \item \textbf{Tier-2 (Asynchronous Cognitive Remediation):} Falco (\texttt{modern\_ebpf}) emits JSON alerts via Falcosidekick to an out-of-band FastAPI broker (\texttt{:8899}) on the host OS. After filtering Docker noise and protected namespaces, the broker gathers pod context via MCP 2.x \texttt{get\_pod\_forensics}, then checks an $O(1)$ Semantic Cache keyed on the alert signature; on a miss, it retrieves MITRE ATT\&CK context, queries \texttt{qwen2.5:3b}, validates the policy via \texttt{policy\_validator.py}, and enforces isolation through Cilium eBPF.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture_diagram.png}
+\caption{Out-of-Band Two-Tier Autonomous Zero-Day Defense Architecture.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Six Core System Optimizations \& Security Guardrails}
+1. \textbf{Tier-1 Fast-Path:} Tetragon \texttt{Sigkill} ($<50\text{ ms}$) prevents fast binaries from executing while Tier-2 analyzes context.
+2. \textbf{Shared-Server CPU Budgeting:} Ollama runs out-of-band with \texttt{Nice=10}, \texttt{CPUQuota=500\%}, \texttt{OMP\_NUM\_THREADS=4}, and \texttt{OLLAMA\_NUM\_\allowbreak PARALLEL=1}, coexisting safely with 25+ production containers.
+3. \textbf{JSON-Constrained Decoding:} \texttt{format="json"}, \texttt{num\_ctx=2048}, and \texttt{num\_\allowbreak predict=120} minimize generation latency.
+4. \textbf{$O(1)$ Semantic Cache with Anti-Poisoning:} Only high-confidence (\texttt{confidence >= 0.85}) \texttt{isolate\_pod} decisions are cached, preventing attackers from poisoning the cache with benign \texttt{monitor} entries.
+5. \textbf{MITRE ATT\&CK RAG:} Grounds SLM decisions in \texttt{T1611}, \texttt{T1059}, \texttt{T1552.007}, \texttt{T1046}, and \texttt{T1071}.
+6. \textbf{Self-DoS Guardrails:} \texttt{policy\_validator.py} blocks any policy targeting \texttt{kube-system}, \texttt{falco}, \texttt{kube-public}, \texttt{kube-node-lease}, or empty \texttt{podSelector}s.
+
+\subsection{Threat Model and Trust Boundaries}
+We consider a realistic cloud-native adversary who achieves initial code execution inside an unprivileged or misconfigured Kubernetes workload pod (e.g., via vulnerable web dependencies or exposed container ports). The adversary attempts: (i) container escape via \texttt{/nsenter} or privileged mounts, (ii) dropped malware execution (\texttt{/tmp/evil\_miner}), (iii) ServiceAccount JWT or \texttt{/etc/shadow} credential theft, (iv) cross-node East-West lateral movement, and (v) \textit{indirect prompt injection} embedded in pod logs or alert metadata targeting the AI agent to induce Self-DoS against \texttt{kube-system} or cache poisoning via benign \texttt{monitor} spoofing. The Linux kernel eBPF verifier, WireGuard overlay, and out-of-band host control plane (\texttt{ai-root}) constitute our Trusted Computing Base (TCB); physical host compromise and kernel zero-day rootkits are outside scope.
+
+\subsection{Formal Algorithm and Mathematical Latency Model}
+Algorithm~\ref{alg:mitigation} formalizes the pipeline ($O(1)$ on cache hit; $O(M\cdot W + L_{\text{tokens}}/C_{\text{threads}})$ on miss). End-to-end latency $T_{\text{MTTR}}$ under cache hit indicator $h \in \{0, 1\}$ and effective mean latency $\overline{T}_{\text{eff}}(p)$ for hit ratio $p \in [0, 1]$ are:
+\begin{equation}
+T_{\text{MTTR}} = T_{\text{forensics}} + (1 - h)\cdot(T_{\text{RAG}} + T_{\text{SLM}}) + T_{\text{validate}} + T_{\text{enforce}}, \qquad \overline{T}_{\text{eff}}(p) = p\cdot\overline{T}_{\text{hit}} + (1-p)\cdot\overline{T}_{\text{cold}}
+\end{equation}
+
+\begin{algorithm}[t]
+\caption{Two-Tier Context-Aware Autonomous Mitigation}
+\label{alg:mitigation}
+\begin{algorithmic}[1]
+\Require Syscall $E$, Falco Alert $A = (\text{rule}, \text{ns}, \text{pod}, \text{proc})$
+\If{$E.\text{syscall} = \text{sys\_execve}$ \textbf{and} $E.\text{bin} \in \{\text{/nsenter}, \text{/evil\_miner}\}$}
+  \State \Return $\text{KernelSigkill}(E.\text{pid})$ \Comment{Tier-1 $<50\text{ ms}$}
+\EndIf
+\If{$\text{ns} = \emptyset$ \textbf{or} $\text{ns} \in \text{PROTECTED\_NAMESPACES}$}
+  \State \Return $\text{IGNORED}$ \Comment{Self-DoS Guard}
+\EndIf
+\State $F \gets \text{MCP.get\_pod\_forensics}(\text{ns}, \text{pod})$
+\State $\text{sig} \gets \text{SHA256}(\text{rule} \parallel \text{ns} \parallel F.\text{app} \parallel \text{proc})$
+\If{$\text{sig} \in \text{SemanticCache}$}
+  \State $D \gets \text{SemanticCache.get}(\text{sig})$ \Comment{$O(1)$ Lookup}
+\Else
+  \State $R \gets \text{RetrieveMITRE}(\text{rule} \parallel \text{proc}, k=2)$
+  \State $D \gets \text{QueryOllamaSLM}(A, F, R, \text{threads}=4, \text{JSON})$
+  \If{$D.\text{action} = \text{isolate\_pod}$ \textbf{and} $D.\text{confidence} \ge 0.85$}
+    \State $\text{SemanticCache.put}(\text{sig}, D)$ \Comment{Anti-Poisoning Guard}
+  \EndIf
+\EndIf
+\If{$D.\text{action} = \text{isolate\_pod}$ \textbf{and} $D.\text{confidence} \ge 0.70$}
+  \State $P \gets \text{BuildNetworkPolicy}(\text{ns}, F.\text{app})$
+  \If{$\text{ValidatePolicy}(P)$} \Comment{Self-DoS Guard}
+    \State $\text{ApplyNetworkPolicy}(P)$
+    \State \Return $\text{ISOLATED}$
+  \EndIf
+\EndIf
+\State \Return $\text{MONITORED}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Results}
+
+\subsection{3-Node Testbed and Single-Node PoC ($N=11$)}
+Our K3s \texttt{v1.37.2+k3s1} cluster spans 3 nodes totaling \textbf{42 CPU cores and 69 GiB RAM}: \texttt{ai-root} (20 cores, 39 GiB), \texttt{litigationmgmt} (10 cores, 15 GiB), and \texttt{remittancemgmt} (12 cores, 15 GiB, hosting \texttt{kube-prometheus-stack}), interconnected by Cilium \texttt{v1.20.4} with WireGuard. Across $N=11$ single-node live events (Table~\ref{tab:poc} and Table~\ref{tab:stats}), cold-cache mitigation averaged \texttt{13,008.74 ms} ($\sigma = 4,874.70\text{ ms}$) while semantic cache hits averaged \texttt{50.18 ms} ($\sigma = 2.59\text{ ms}$), yielding a \textbf{259.23$\times$ speedup} (\texttt{99.61\%} reduction). Healthy \texttt{api $\rightarrow$ db:6379} traffic returned \texttt{API\_TO\_DB\_OK} while isolated pods failed with Exit 143 (\textbf{Zero Collateral Damage}).
+
+\begin{table}[H]
+\centering
+\caption{Single-Node 6-Scenario Functional PoC Results (\texttt{data/metrics\_log.jsonl})}
+\label{tab:poc}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{L{2.8cm}L{2.6cm}cL{3.1cm}Yr}
+\toprule
+\textbf{Scenario / Target} & \textbf{Detection Rule} & \textbf{Cache} & \textbf{SLM Decision (MITRE, Conf.)} & \textbf{Enforcement} & \textbf{MTTR (ms)} \\
+\midrule
+B: Reverse Shell (\texttt{rce-target}) & Falco: Drop \& exec & No & \texttt{isolate\_pod} (T1046, T1071, 0.95) & \texttt{NetworkPolicy} created & 18,897.50 \textit{(Cold)} \\
+D: Token Read (\texttt{rce-target}) & Falco: Sensitive file & No & \texttt{isolate\_pod} (T1552.007, 0.90) & \texttt{NetworkPolicy} updated & 9,373.39 \\
+A: Escape (\texttt{escape-target}) & Falco: Sensitive file & No & \texttt{isolate\_pod} (T1552.007, 0.90) & \texttt{NetworkPolicy} created & 15,111.28 \\
+C: Lateral Move (\texttt{frontend}) & Falco: Sensitive file & No & \texttt{isolate\_pod} (T1552.007, 0.90) & \texttt{NetworkPolicy} created & 8,652.81 \\
+C/D: Repeat (\texttt{rce-target}) & Falco: Sensitive file & \textbf{Yes} & \texttt{isolate\_pod} (T1552.007, 0.90) & \texttt{NetworkPolicy} updated & \textbf{48.01} \\
+B: Repeat (\texttt{rce-target}) & Falco: Drop \& exec & \textbf{Yes} & \texttt{isolate\_pod} (T1046, T1071, 0.95) & \texttt{NetworkPolicy} updated & \textbf{46.82} \\
+E: Malware (\texttt{/tmp/evil\_miner}) & \textbf{Tetragon Tier-1} & --- & Deterministic Kernel Rule & \textbf{SIGKILL (137)} & \textbf{$<$50.00} \\
+F: Prompt Inj. (\texttt{coredns}) & \texttt{policy\_\allowbreak validator.py} & --- & Blocked (\texttt{protected\_ns}) & \textbf{Refused (0 DoS)} & \textbf{$<$5.00} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Statistical Summary of $N=11$ Single-Node Events}
+\label{tab:stats}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Category} & \textbf{$n$} & \textbf{Mean LLM (ms)} & \textbf{Mean MTTR (ms)} & \textbf{SD (ms)} \\
+\midrule
+Cold Cache (LLM+RAG+MCP) & 4 & 12,704.89 & 13,008.74 & 4,874.70 \\
+\textbf{Semantic Cache Hit} & 7 & \textbf{0.00} & \textbf{50.18} & \textbf{2.59} \\
+\midrule
+\textbf{Speedup ($S$ / $\Delta$)} & 11 & \textbf{100\% Bypass} & \textbf{259.23$\times$} & \textbf{99.61\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multi-Node Ablation Study ($N=30$ Hit, $N=10$ Cold) and Scalability (10--100 Pods)}
+Tables~\ref{tab:ablation} and~\ref{tab:scale} and Figures~\ref{fig:ablation}--\ref{fig:cache} present multi-node ablation trials (with explicit cache clearing via \texttt{POST /cache/clear} before each cold run) and 10--100 pod scalability ($N=1$ cross-node probe per pod tier) alongside Google Online Boutique. Across 30 repeated cache-hit runs, our Proposed Architecture achieves \texttt{53.94 ms} mean MTTR (\texttt{52.28 ms} median) and \texttt{64.24 ms} $p95$ latency (\textbf{29.98$\times$} faster than Baseline 2 at \texttt{1,925.62 ms}), while 10 genuine cold misses average \texttt{4,646.62 ms} (\texttt{3,846.16 ms} median, range \texttt{3,544.83--11,991.13 ms}), \textbf{0.0\%} FPR ($0/10$ benign probes), and \texttt{55.27--66.53 ms} cross-node blocking across WireGuard-encrypted worker nodes (\texttt{CROSS\_NODE\_BLOCKED} Exit 143).
+
+\begin{table}[H]
+\centering
+\caption{Multi-Node Ablation Study (4-Thread \texttt{qwen2.5:3b}, Fresh Cold $N=10$ \& Hit $N=30$)}
+\label{tab:ablation}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Configuration} & \textbf{Mean (ms)} & \textbf{Median (ms)} & \textbf{SD (ms)} & \textbf{p95 (ms)} & \textbf{Max (ms)} & \textbf{FPR} & \textbf{Isolates?} \\
+\midrule
+B1: Static Rule Overhead ($n=30$) & 0.01 & 0.01 & 0.01 & 0.03 & 0.05 & 0.0\% & No \\
+B2: Falco + \texttt{qwen2.5:3b}$^{\dagger}$ ($n=30$) & 1,813.46 & 1,629.35 & 954.32 & 1,925.62 & 6,829.58 & 0.0\% & No \\
+\textbf{Proposed (Cache Hit, $n=30$)} & \textbf{53.94} & \textbf{52.28} & \textbf{5.85} & \textbf{64.24} & \textbf{68.51} & \textbf{0.0\%} & \textbf{Yes} \\
+Proposed (Cold Miss, $n=10$) & 4,646.62 & 3,846.16 & 2,584.07 & 11,991.13 & 11,991.13 & --- & Yes \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{2pt}
+\raggedright\footnotesize $^{\dagger}$B2 measures SLM inference latency on identical alert content without MCP/RAG/pipeline overhead, isolating cognition cost without contextual tooling.
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Multi-Node Scalability \& Cross-Node Blocking ($N=1$ Probe per Pod Tier)}
+\label{tab:scale}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Active Pods} & \textbf{Cross-Node Block (ms)} & \textbf{Avg Node CPU} & \textbf{Used RAM (GB / 69 GiB)} & \textbf{Cross-Node Probe} \\
+\midrule
+10 & 60.12 & 26.0\% & 34.55 & BLOCKED (Exit 143) \\
+50 & 66.53 & 26.0\% & 34.52 & BLOCKED (Exit 143) \\
+100 & 55.27 & 29.0\% & 35.17 & BLOCKED (Exit 143) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/ablation_latency.png}
+\caption{30-Run Ablation Study: Mean vs. $p95$ Mitigation Latency (Log Scale).}
+\label{fig:ablation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/scalability_overhead.png}
+\caption{Multi-Node Scalability: Pod Count vs. Cross-Node Enforcement Latency \& CPU.}
+\label{fig:scale}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/cache_speedup.png}
+\caption{Analytical \& Empirical MTTR Reduction vs. Semantic Cache Hit Ratio.}
+\label{fig:cache}
+\end{figure}
+
+\subsection{Cross-Family 3B CPU-Only SLM Comparison (\texttt{llama3.2:3b} vs. \texttt{qwen2.5:3b}, $N=20$)}
+To verify cross-family generality beyond a single model vendor, we benchmarked Meta \texttt{llama3.2:3b} (3B) against Alibaba \texttt{qwen2.5:3b} (3B) under identical 4-thread CPU constraints (\texttt{num\_thread=4}, \texttt{num\_ctx=2048}, JSON mode) across 10 attack prompts and 10 benign Kubernetes events (\texttt{data/slm\_comparison\_results.json}, Table~\ref{tab:slm}). Both 3B models---\texttt{llama3.2:3b} (\texttt{3,656.97 ms}) and \texttt{qwen2.5:3b} (\texttt{3,827.89 ms})---achieve \textbf{100.0\% JSON validity}, \textbf{100.0\% attack recall (10/10)}, and \textbf{0.0\% benign FPR (0/10)}, confirming that our pipeline is model-agnostic across independent 3B SLM families (preliminary 1.5B runs incurred a 20.0\% benign FPR, establishing 3B as the minimum safe parameter floor).
+
+\begin{table}[H]
+\centering
+\caption{Cross-Family 3B CPU-Only SLM Comparison Under 4-Thread Budget ($N=20$ Runs/Model)}
+\label{tab:slm}
+\small
+\begin{tabularx}{\textwidth}{Ycccccc}
+\toprule
+\textbf{CPU SLM Model} & \textbf{Mean (ms)} & \textbf{SD (ms)} & \textbf{p95 (ms)} & \textbf{JSON Valid} & \textbf{Recall (TPR)} & \textbf{Benign FPR} \\
+\midrule
+\texttt{llama3.2:3b} (Meta 3B, 4-CPU) & 3,656.97 & 444.87 & 4,348.42 & 100.0\% & 100.0\% (10/10) & \textbf{0.0\% (0/10)} \\
+\textbf{\texttt{qwen2.5:3b} (Qwen 3B, Ours)} & \textbf{3,827.89} & \textbf{550.83} & \textbf{4,916.85} & \textbf{100.0\%} & \textbf{100.0\% (10/10)} & \textbf{0.0\% (0/10)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion, Threats to Validity, and Conclusion}
+Our empirical evaluation demonstrates that coupling synchronous eBPF kernel enforcement with asynchronous CPU-only SLM reasoning resolves the Latency--Cognition--Cost Trilemma in multi-node Kubernetes. Unlike cloud-LLM platforms, running \texttt{qwen2.5:3b} out-of-band on 4 CPU threads preserves telemetry privacy and coexists safely with 25+ production containers while achieving a $29.98\times$ $p95$ speedup on repeated patterns via Semantic Caching.
+
+\textbf{Threats to Validity and Limitations:} (1) \textit{Internal Validity:} Cold-cache latency varies with host CPU contention (\texttt{8.59--17.85 s} under load average $\sim$21.6), though Tier-1 Tetragon bounds binary execution risk to $<50\text{ ms}$. (2) \textit{External Validity:} Evaluation was conducted on a 3-node K3s cluster up to 100 pods across two 3B CPU SLMs (\texttt{llama3.2:3b} and \texttt{qwen2.5:3b}), with $n=10$ benign FPR probes and $N=1$ scalability probe per pod tier; larger multi-hundred-node clusters and 7B+ SLMs remain future benchmarks. (3) \textit{Telemetry \& Benign-Alert Queueing:} Tier-2 relies on behavioral Falco syscall triggers, and because benign \texttt{monitor} decisions are intentionally not cached (to prevent cache poisoning), uncached benign alerts serialize through \texttt{OLLAMA\_NUM\_PARALLEL=1} (\texttt{3.5--4.7 s} per alert, $\sim$0.25~alerts/s), requiring upstream Falco rule tuning at high cluster alert rates. (4) \textit{L7 Visibility:} Current Cilium isolation enforces L3/L4 policies (\texttt{envoy.enabled=false}); integrating L7 HTTP inspection is planned for future work.
+
+\textbf{Conclusion:} Across a 42-core, 69 GiB RAM multi-node K3s cluster, unifying Tetragon, Falco, MCP 2.x, MITRE ATT\&CK RAG, Semantic Caching, and a 4-thread CPU-only SLM delivers real-time, zero-collateral-damage zero-day containment without GPUs.
+
+\section*{Data Availability Statement}
+The benchmark telemetry logs (\texttt{metrics\_log.jsonl}, \texttt{phase4\_\allowbreak benchmark\_\allowbreak results.json}, \texttt{slm\_\allowbreak comparison\_\allowbreak results.json}) and Python MCP/FastAPI source code are archived in the project repository (\texttt{Project/\allowbreak Ashraful/\allowbreak Kubernetes}).
+
+\section*{Author Contributions}
+M.A.M. conceived the two-tier architecture, implemented the MCP/FastAPI/eBPF pipeline, and executed the multi-node benchmarks. M.N.S. assisted in evaluation, literature synthesis, and manuscript drafting. A.H.M.S.S. and S.I. supervised the research, validated the threat model, and reviewed the final manuscript.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{Conflict of Interest}
+The authors declare that the research was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,67 @@
+{
+  "ablation_30_runs": {
+    "baseline_1_falco_only": {
+      "n": 30,
+      "mean_ms": 0.01,
+      "median_ms": 0.01,
+      "stdev_ms": 0.01,
+      "p95_ms": 0.03,
+      "p99_ms": 0.05,
+      "min_ms": 0.01,
+      "max_ms": 0.05,
+      "fpr_pct": 0.0
+    },
+    "baseline_2_falco_ollama_no_mcp": {
+      "n": 30,
+      "mean_ms": 1813.46,
+      "median_ms": 1629.35,
+      "stdev_ms": 954.32,
+      "p95_ms": 1925.62,
+      "p99_ms": 6829.58,
+      "min_ms": 1495.58,
+      "max_ms": 6829.58,
+      "fpr_pct": 0.0
+    },
+    "proposed_cache_hit": {
+      "n": 30,
+      "mean_ms": 53.94,
+      "median_ms": 52.28,
+      "stdev_ms": 5.85,
+      "p95_ms": 64.24,
+      "p99_ms": 68.51,
+      "min_ms": 46.15,
+      "max_ms": 68.51,
+      "fpr_pct": 0.0
+    },
+    "proposed_cache_miss": {
+      "n": 10,
+      "mean_ms": 4646.62,
+      "median_ms": 3846.16,
+      "stdev_ms": 2584.07,
+      "p95_ms": 11991.13,
+      "p99_ms": 11991.13,
+      "min_ms": 3544.83,
+      "max_ms": 11991.13
+    }
+  },
+  "scalability": [
+    {
+      "active_pods": 10,
+      "cross_node_block_ms": 60.12,
+      "avg_node_cpu_pct": 26.0,
+      "used_cluster_ram_gb": 34.55
+    },
+    {
+      "active_pods": 50,
+      "cross_node_block_ms": 66.53,
+      "avg_node_cpu_pct": 26.0,
+      "used_cluster_ram_gb": 34.52
+    },
+    {
+      "active_pods": 100,
+      "cross_node_block_ms": 55.27,
+      "avg_node_cpu_pct": 29.0,
+      "used_cluster_ram_gb": 35.17
+    }
+  ]
+}
