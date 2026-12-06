@@ -129,7 +129,7 @@
 ### পর্ব ৫: Q1 পেপার রাইটিং, ভিজ্যুয়ালাইজেশন ও ডিফেন্স — [সম্পন্ন ✅]
 
 - [x] **অ্যাকাডেমিক পেপার ড্রাফটিং (LaTeX / Overleaf — `docs/3.research_paper/manuscript.tex`, `manuscript.pdf` & `references.bib`)**
-  - [x] Authors & Target Journal: Md. Ashraful Momen (DIU), Md. Najzus Sajid (IIUC), Prof. Dr. A. H. M. Saifullah Sadi* (DIU), Prof. Shafikul Islam (DIU) — *Frontiers in Communications and Networks* (ISSN: 2673-530X).
+  - [x] Authors & Target Journal: A.H.M. Saifullah Sadi (DIU), Md Ashraful Momen (DIU), Md. Nazmus Sajid (IIUC), Md Shafikul Islam (DIU), Md. Shohel Sayeed* (Corresponding Author, Multimedia University, Malaysia) — *Frontiers in Communications and Networks* (ISSN: 2673-530X).
   - [x] Section 1: Introduction & Key Contributions
   - [x] Section 2: Related Work, Summary Table (Table 1) & Comparison Matrix (Table 2) — ২১টি যাচাইকৃত একাডেমিক রেফারেন্সসহ
   - [x] Section 3: System Architecture (`architecture_diagram.png`), Threat Model, Formal Algorithm & Mathematical Model

@@ -2,7 +2,7 @@
 
 *(Autonomous Zero-Day Threat Containment and Cognitive Mitigation in Multi-Node Kubernetes using eBPF, Model Context Protocol, and CPU-Only Small Language Models)*
 
-**Authors:** Md. Ashraful Momen (DIU), Md. Najzus Sajid (IIUC), Prof. Dr. A. H. M. Saifullah Sadi* (Corresponding Author, DIU), Prof. Shafikul Islam (DIU)  
+**Authors:** A.H.M. Saifullah Sadi (DIU, ORCID: 0000-0002-2598-7994), Md Ashraful Momen (DIU), Md. Nazmus Sajid (IIUC), Md Shafikul Islam (DIU, ORCID: 0000-0003-3115-7820), Md. Shohel Sayeed* (Corresponding Author, Multimedia University, Malaysia, ORCID: 0000-0002-0052-4870, Email: `shohel.sayeed@mmu.edu.my`)  
 **Target Journal:** *Frontiers in Communications and Networks* (ISSN: 2673-530X, Q2)
 
 ---

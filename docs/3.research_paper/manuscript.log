@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.1)  3 DEC 2026 19:09
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.12.1)  6 DEC 2026 10:49
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -441,7 +441,7 @@ Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
 Package: setspace 2011/12/19 v6.7a set line spacing
 )
 Package hyperref Info: Option `colorlinks' set `true' on input line 28.
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 43
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 46
 .
 
 (/usr/share/texmf/tex/latex/lm/t1lmr.fd
@@ -455,24 +455,24 @@ File: l3backend-pdftex.def 2022-01-12 L3 backend support: PDF output (pdfTeX)
 (./manuscript.aux)
 \openout1 = `manuscript.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 43.
-LaTeX Font Info:    ... okay on input line 43.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 46.
+LaTeX Font Info:    ... okay on input line 46.
 
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
@@ -496,13 +496,13 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-LaTeX Info: Redefining \microtypecontext on input line 43.
-Package microtype Info: Applying patch `item' on input line 43.
-Package microtype Info: Applying patch `toc' on input line 43.
-Package microtype Info: Applying patch `eqnum' on input line 43.
+LaTeX Info: Redefining \microtypecontext on input line 46.
+Package microtype Info: Applying patch `item' on input line 46.
+Package microtype Info: Applying patch `toc' on input line 46.
+Package microtype Info: Applying patch `eqnum' on input line 46.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 43.
+Package microtype Warning: Unable to apply patch `footnote' on input line 46.
 
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
@@ -510,7 +510,7 @@ Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 43.
+LaTeX Info: Redefining \showhyphens on input line 46.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -526,7 +526,7 @@ File: color.cfg 2016/01/02 v1.6 sample color configuration
 )
 Package color Info: Driver file: pdftex.def on input line 149.
 )
-Package hyperref Info: Link coloring ON on input line 43.
+Package hyperref Info: Link coloring ON on input line 46.
 
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2021-04-02 v2.47 Cross-referencing by name of section
@@ -539,9 +539,9 @@ Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 )
 \c@section@level=\count308
 )
-LaTeX Info: Redefining \ref on input line 43.
-LaTeX Info: Redefining \pageref on input line 43.
-LaTeX Info: Redefining \nameref on input line 43.
+LaTeX Info: Redefining \ref on input line 46.
+LaTeX Info: Redefining \pageref on input line 46.
+LaTeX Info: Redefining \nameref on input line 46.
 
 (./manuscript.out) (./manuscript.out)
 \@outlinefile=\write3
@@ -583,35 +583,35 @@ LaTeX Info: Redefining \nameref on input line 43.
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 4
-5.
+8.
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 4
-5.
+8.
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-45.
+48.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-45.
+48.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 45.
+(Font)              <12> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 45.
+(Font)              <8> on input line 48.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 45.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 45.
+(Font)              <6> on input line 48.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 48.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -620,7 +620,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 45.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 48.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -629,8 +629,14 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 48.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 48.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 48.
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 4
-5.
+8.
 
 (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2009/10/30 v1.6 Font defs for Latin Modern
@@ -639,32 +645,31 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 49.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 49.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 49.
- [1
+
+Overfull \hbox (33.27316pt too wide) in paragraph at lines 48--48
+ [][] 
+ []
+
+[1
 
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 64.
+(Font)              <10.95> on input line 67.
  [2] [3] [4pdfTeX warning (ext4): destination with the same identifier (name{ta
 ble.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.141   \item \textbf
+l.144   \item \textbf
                      {Tier-1 (Synchronous Kernel Containment):} Cilium Tetra...
 pdfTeX warning (ext4): destination with the same identifier (name{table.2}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.141   \item \textbf
+l.144   \item \textbf
                      {Tier-1 (Synchronous Kernel Containment):} Cilium Tetra...
 ]
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 1
-41.
+44.
  (/usr/share/texmf/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
@@ -672,120 +677,120 @@ File: ts1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 File: figures/architecture_diagram.png Graphic file (type png)
 <use figures/architecture_diagram.png>
 Package pdftex.def Info: figures/architecture_diagram.png  used on input line 1
-47.
+50.
 (pdftex.def)             Requested size: 491.43513pt x 347.3444pt.
  [5pdfTeX warning (ext4): destination with the same identifier (name{figure.1})
  has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.159 
+l.162 
        <./figures/architecture_diagram.png>] [6]
-Underfull \hbox (badness 1888) in paragraph at lines 179--180
+Underfull \hbox (badness 1888) in paragraph at lines 182--183
 []$\OML/lmm/m/it/10.95 T[]$ \T1/lmr/m/n/10.95 (+20) and $\OML/lmm/m/it/10.95 T[
 ]$\T1/lmr/m/n/10.95 (+20) : La-tency of \T1/lmtt/m/n/10.95 policy_validator.py 
 \T1/lmr/m/n/10.95 (+20) safety ver-i-fi-ca-tion and Cil-ium
  []
 
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 184.
+put line 187.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 218.
+(hyperref)                removing `math shift' on input line 221.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 218.
+(hyperref)                removing `math shift' on input line 221.
 
 [7]
-Underfull \hbox (badness 1681) in paragraph at lines 240--240
+Underfull \hbox (badness 1681) in paragraph at lines 243--243
 []|\T1/lmr/m/n/9 (+20) Blocked 
  []
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 260.
+(hyperref)                removing `math shift' on input line 263.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 260.
+(hyperref)                removing `math shift' on input line 263.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 260.
+(hyperref)                removing `math shift' on input line 263.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 260.
+(hyperref)                removing `math shift' on input line 263.
 
 [8pdfTeX warning (ext4): destination with the same identifier (name{table.3}) h
 as been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.283 
+l.286 
       pdfTeX warning (ext4): destination with the same identifier (name{table.4
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.283 
+l.286 
       ]
 <figures/ablation_latency.png, id=258, 578.16pt x 346.896pt>
 File: figures/ablation_latency.png Graphic file (type png)
 <use figures/ablation_latency.png>
-Package pdftex.def Info: figures/ablation_latency.png  used on input line 304.
+Package pdftex.def Info: figures/ablation_latency.png  used on input line 307.
 (pdftex.def)             Requested size: 466.86188pt x 280.11612pt.
 <figures/scalability_overhead.png, id=259, 542.025pt x 325.215pt>
 File: figures/scalability_overhead.png Graphic file (type png)
 <use figures/scalability_overhead.png>
 Package pdftex.def Info: figures/scalability_overhead.png  used on input line 3
-11.
+14.
 (pdftex.def)             Requested size: 466.86188pt x 280.12605pt.
  [9pdfTeX warning (ext4): destination with the same identifier (name{table.5}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.315 
+l.318 
       pdfTeX warning (ext4): destination with the same identifier (name{table.6
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.315 
+l.318 
       pdfTeX warning (ext4): destination with the same identifier (name{figure.
 2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.315 
+l.318 
        <./figures/ablation_latency.png>]
-<figures/cache_speedup.png, id=267, 542.025pt x 325.215pt>
+<figures/cache_speedup.png, id=266, 542.025pt x 325.215pt>
 File: figures/cache_speedup.png Graphic file (type png)
 <use figures/cache_speedup.png>
-Package pdftex.def Info: figures/cache_speedup.png  used on input line 318.
+Package pdftex.def Info: figures/cache_speedup.png  used on input line 321.
 (pdftex.def)             Requested size: 466.86188pt x 280.12605pt.
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 323.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 326.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 323.
+(hyperref)                removing `math shift' on input line 326.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 323.
+(hyperref)                removing `math shift' on input line 326.
 
 
-Underfull \hbox (badness 1845) in paragraph at lines 324--325
+Underfull \hbox (badness 1845) in paragraph at lines 327--328
 \T1/lmr/m/n/10.95 (+20) against Al-ibaba \T1/lmtt/m/n/10.95 qwen2.5:3b \T1/lmr/
 m/n/10.95 (+20) (3B) un-der iden-ti-cal 4-thread CPU con-straints (\T1/lmtt/m/n
 /10.95 num_thread=4\T1/lmr/m/n/10.95 (+20) ,
  []
 
 
-Underfull \hbox (badness 2573) in paragraph at lines 324--325
+Underfull \hbox (badness 2573) in paragraph at lines 327--328
 \T1/lmtt/m/n/10.95 num_ctx=2048\T1/lmr/m/n/10.95 (+20) , JSON mode) across 10 a
 t-tack prompts and 10 be-nign Ku-ber-netes events
  []
 
 
-Underfull \hbox (badness 2213) in paragraph at lines 324--325
+Underfull \hbox (badness 2213) in paragraph at lines 327--328
 \T1/lmr/m/n/10.95 (+20) (\T1/lmtt/m/n/10.95 data/slm_comparison_results.json\T1
 /lmr/m/n/10.95 (+20) , Ta-ble [][]7[][]). Both 3B models---\T1/lmtt/m/n/10.95 l
 lama3.2:3b \T1/lmr/m/n/10.95 (+20) (\T1/lmtt/m/n/10.95 3,656.97
@@ -795,35 +800,35 @@ lama3.2:3b \T1/lmr/m/n/10.95 (+20) (\T1/lmtt/m/n/10.95 3,656.97
  has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.325 
+l.328 
       pdfTeX warning (ext4): destination with the same identifier (name{figure.
 4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.325 
+l.328 
        <./figures/scalability_overhead.png> <./figures/cache_speedup.png>]
 [11pdfTeX warning (ext4): destination with the same identifier (name{table.7}) 
 has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.348 \section
+l.351 \section
               *{Data Availability Statement}]
-Underfull \hbox (badness 2486) in paragraph at lines 349--350
+Underfull \hbox (badness 2486) in paragraph at lines 352--353
 \T1/lmr/m/n/10.95 (+20) The bench-mark teleme-try logs (\T1/lmtt/m/n/10.95 metr
 ics_log.jsonl\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 phase4_benchmark_resu
 lts.json\T1/lmr/m/n/10.95 (+20) , \T1/lmtt/m/n/10.95 slm_
  []
 
-(./manuscript.bbl [12]) [13] (./manuscript.aux)
+(./manuscript.bbl [12] [13]) [14] (./manuscript.aux)
 Package rerunfilecheck Info: File `manuscript.out' has not changed.
 (rerunfilecheck)             Checksum: 7538F8000A433A88029C20A597E2AB87;3774.
  ) 
 Here is how much of TeX's memory you used:
- 13941 strings out of 480171
- 220857 string characters out of 5894489
- 560269 words of memory out of 5000000
+ 13945 strings out of 480171
+ 220903 string characters out of 5894489
+ 560926 words of memory out of 5000000
  31282 multiletter control sequences out of 15000+600000
- 581735 words of font info for 242 fonts, out of 8000000 for 9000
+ 585940 words of font info for 244 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
  60i,11n,63p,1971b,478s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share/texmf/fonts/enc/dv
@@ -843,11 +848,11 @@ e1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy6.pfb></usr
 /share/texmf/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf/fonts/type1/publ
 ic/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/
 texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/
-lmtt12.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb>
-Output written on manuscript.pdf (13 pages, 1391408 bytes).
+lmtt9.pfb>
+Output written on manuscript.pdf (14 pages, 1369249 bytes).
 PDF statistics:
- 423 PDF objects out of 1000 (max. 8388607)
+ 422 PDF objects out of 1000 (max. 8388607)
  304 compressed objects within 4 object streams
- 70 named destinations out of 1000 (max. 500000)
- 62597 words of extra memory for PDF output out of 74296 (max. 10000000)
+ 71 named destinations out of 1000 (max. 500000)
+ 64133 words of extra memory for PDF output out of 74296 (max. 10000000)
 
