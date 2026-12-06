@@ -161,10 +161,24 @@ We separate synchronous kernel containment from asynchronous cognitive remediati
 We consider a realistic cloud-native adversary who achieves initial code execution inside an unprivileged or misconfigured Kubernetes workload pod (e.g., via vulnerable web dependencies or exposed container ports). The adversary attempts: (i) container escape via \texttt{/nsenter} or privileged mounts, (ii) dropped malware execution (\texttt{/tmp/evil\_miner}), (iii) ServiceAccount JWT or \texttt{/etc/shadow} credential theft, (iv) cross-node East-West lateral movement, and (v) \textit{indirect prompt injection} embedded in pod logs or alert metadata targeting the AI agent to induce Self-DoS against \texttt{kube-system} or cache poisoning via benign \texttt{monitor} spoofing. The Linux kernel eBPF verifier, WireGuard overlay, and out-of-band host control plane (\texttt{ai-root}) constitute our Trusted Computing Base (TCB); physical host compromise and kernel zero-day rootkits are outside scope.
 
 \subsection{Formal Algorithm and Mathematical Latency Model}
-Algorithm~\ref{alg:mitigation} formalizes the pipeline ($O(1)$ on cache hit; $O(M\cdot W + L_{\text{tokens}}/C_{\text{threads}})$ on miss). End-to-end latency $T_{\text{MTTR}}$ under cache hit indicator $h \in \{0, 1\}$ and effective mean latency $\overline{T}_{\text{eff}}(p)$ for hit ratio $p \in [0, 1]$ are:
+Algorithm~\ref{alg:mitigation} formalizes the two-tier pipeline. On a semantic cache hit, lookup and enforcement run in $O(1)$ time with respect to the MITRE knowledge base and token generation. On a cache miss, complexity scales as $O(M\cdot W + L_{\text{tokens}}/C_{\text{threads}})$, where $M$ is the number of MITRE ATT\&CK entries, $W$ is the alert-token width scanned during retrieval, $L_{\text{tokens}}$ is the generated JSON token length (capped at \texttt{num\_predict=120}), and $C_{\text{threads}}=4$ is the allocated CPU thread count.
+
+To quantify end-to-end mitigation speed, Equation~\eqref{eq:mttr} models the per-event Mean Time To Remediate ($T_{\text{MTTR}}$), while Equation~\eqref{eq:teff} models the cluster-wide effective mean latency ($\overline{T}_{\text{eff}}(p)$) as a function of the cache hit ratio:
 \begin{equation}
-T_{\text{MTTR}} = T_{\text{forensics}} + (1 - h)\cdot(T_{\text{RAG}} + T_{\text{SLM}}) + T_{\text{validate}} + T_{\text{enforce}}, \qquad \overline{T}_{\text{eff}}(p) = p\cdot\overline{T}_{\text{hit}} + (1-p)\cdot\overline{T}_{\text{cold}}
+\label{eq:mttr}
+T_{\text{MTTR}} = T_{\text{forensics}} + (1 - h)\cdot(T_{\text{RAG}} + T_{\text{SLM}}) + T_{\text{validate}} + T_{\text{enforce}}
 \end{equation}
+\begin{equation}
+\label{eq:teff}
+\overline{T}_{\text{eff}}(p) = p\cdot\overline{T}_{\text{hit}} + (1 - p)\cdot\overline{T}_{\text{cold}}
+\end{equation}
+where each term is defined as follows:
+\begin{itemize}
+  \item $T_{\text{forensics}}$: Time required by \texttt{get\_pod\_forensics()} to query Kubernetes pod labels and recent container logs for constructing the alert signature.
+  \item $h \in \{0, 1\}$: Binary cache-hit indicator. For first-seen threats ($h=0$), $(1-h)=1$ and the full cognitive cost $T_{\text{RAG}} + T_{\text{SLM}}$ is incurred; for repeated threats ($h=1$), $(1-h)=0$ and both RAG retrieval ($T_{\text{RAG}}$) and SLM inference ($T_{\text{SLM}}$) are completely bypassed.
+  \item $T_{\text{validate}}$ and $T_{\text{enforce}}$: Latency of \texttt{policy\_validator.py} safety verification and Cilium \texttt{NetworkPolicy} enforcement via the Kubernetes API, respectively.
+  \item $p \in [0, 1]$, $\overline{T}_{\text{hit}}$, and $\overline{T}_{\text{cold}}$: Fraction of cluster alerts resolved via semantic cache hits ($p$), empirical mean latency on cache hits ($\overline{T}_{\text{hit}}$), and empirical mean latency on cold misses ($\overline{T}_{\text{cold}}$). As $p \to 1$, $\overline{T}_{\text{eff}}(p)$ converges linearly toward the cache-hit floor $\overline{T}_{\text{hit}}$.
+\end{itemize}
 
 \begin{algorithm}[t]
 \caption{Two-Tier Context-Aware Autonomous Mitigation}
